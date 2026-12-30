@@ -287,6 +287,31 @@
   .sm-btn.go { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-text); }
   .sm-btn.del { background: var(--danger-bg); border-color: #F2C2C2; color: var(--danger); }
 
+  /* Tree growth card */
+  .tree-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px;
+  }
+  .tree-svg-wrap {
+    flex: 0 0 84px; width: 84px; height: 84px;
+    border-radius: 14px; background: var(--card-soft);
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tree-svg-wrap svg { width: 76px; height: 76px; display: block; }
+  .tree-info { flex: 1 1 0; min-width: 0; }
+  .tree-title { font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+  .tree-sub { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
+  .tree-bar {
+    width: 100%; height: 9px; border-radius: 999px;
+    background: var(--paper); overflow: hidden; margin-bottom: 4px;
+  }
+  .tree-bar-fill {
+    height: 100%; border-radius: 999px;
+    background: #6AA256; transition: width .25s ease;
+  }
+  .tree-goal { font-size: 11px; font-weight: 700; color: var(--gold-text); }
+
   /* Stats tab */
   .stat-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
@@ -478,6 +503,16 @@
 
   <!-- Settings Tab -->
   <section id="tab-settings" class="hidden">
+    <div class="card tree-card" id="treeCard">
+      <div class="tree-svg-wrap" id="treeSvgWrap"></div>
+      <div class="tree-info">
+        <div class="tree-title" id="treeTitle">1단계 · 씨앗</div>
+        <div class="tree-sub" id="treeSub">누적 0일 · 새싹까지 1일</div>
+        <div class="tree-bar"><div class="tree-bar-fill" id="treeBarFill" style="width:0%"></div></div>
+        <div class="tree-goal" id="treeGoal">30일 목표의 0%</div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="stat-grid">
         <div class="stat-box"><div class="num" id="stTotalDays">0</div><div class="lbl">누적 암송일</div></div>
@@ -900,9 +935,45 @@
     });
   }
 
+  function getTreeStage(days){
+    if (days >= 23) return { step: 5, name: '열매나무', nextName: '', need: 0 };
+    if (days >= 14) return { step: 4, name: '꽃나무', nextName: '열매나무', need: 23 - days };
+    if (days >= 7)  return { step: 3, name: '어린나무', nextName: '꽃나무', need: 14 - days };
+    if (days >= 1)  return { step: 2, name: '새싹', nextName: '어린나무', need: 7 - days };
+    return { step: 1, name: '씨앗', nextName: '새싹', need: 1 };
+  }
+
+  function treeStageSvg(step){
+    const ground = '<ellipse cx="42" cy="68" rx="28" ry="6" fill="#EFE6D2"/>';
+    if (step === 1){
+      return `<svg viewBox="0 0 84 84" aria-hidden="true">${ground}<path d="M30 67 Q42 56 54 67 Z" fill="#C4A67A"/><ellipse cx="42" cy="59" rx="6" ry="8" transform="rotate(-22 42 59)" fill="#9B6F3F"/><path d="M42 54 Q45 59 42 64" fill="none" stroke="#E6CFA7" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    }
+    if (step === 2){
+      return `<svg viewBox="0 0 84 84" aria-hidden="true">${ground}<path d="M42 67 V42" fill="none" stroke="#5B8A4E" stroke-width="4" stroke-linecap="round"/><path d="M42 47 Q24 44 26 30 Q40 30 42 47 Z" fill="#80B66B"/><path d="M42 47 Q60 44 58 30 Q44 30 42 47 Z" fill="#6AA256"/></svg>`;
+    }
+    if (step === 3){
+      return `<svg viewBox="0 0 84 84" aria-hidden="true">${ground}<path d="M42 67 V36" fill="none" stroke="#8C6239" stroke-width="6.5" stroke-linecap="round"/><circle cx="31" cy="31" r="13" fill="#80B66B"/><circle cx="53" cy="31" r="13" fill="#6AA256"/><circle cx="42" cy="20" r="15" fill="#8BC276"/></svg>`;
+    }
+    if (step === 4){
+      return `<svg viewBox="0 0 84 84" aria-hidden="true">${ground}<path d="M42 67 V35" fill="none" stroke="#8C6239" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="30" r="14" fill="#80B66B"/><circle cx="56" cy="30" r="14" fill="#6AA256"/><circle cx="42" cy="18" r="16" fill="#8BC276"/><circle cx="29" cy="26" r="4" fill="#FFF4D6"/><circle cx="29" cy="26" r="1.6" fill="#E5B242"/><circle cx="53" cy="24" r="4" fill="#FCE4EC"/><circle cx="53" cy="24" r="1.6" fill="#E5B242"/><circle cx="41" cy="13" r="4" fill="#FFF4D6"/><circle cx="41" cy="13" r="1.6" fill="#E5B242"/><circle cx="50" cy="35" r="3.5" fill="#FFF4D6"/><circle cx="50" cy="35" r="1.4" fill="#E5B242"/></svg>`;
+    }
+    return `<svg viewBox="0 0 84 84" aria-hidden="true">${ground}<path d="M42 67 V34" fill="none" stroke="#8C6239" stroke-width="7.5" stroke-linecap="round"/><circle cx="27" cy="30" r="15" fill="#76AD60"/><circle cx="57" cy="30" r="15" fill="#639B4E"/><circle cx="42" cy="17" r="17" fill="#85BD70"/><circle cx="29" cy="28" r="4.6" fill="#D96B59"/><circle cx="28" cy="26.5" r="1.2" fill="#FBD5CE"/><circle cx="55" cy="25" r="4.6" fill="#E8B03D"/><circle cx="54" cy="23.5" r="1.2" fill="#FFF2CC"/><circle cx="41" cy="12" r="4.6" fill="#D96B59"/><circle cx="40" cy="10.5" r="1.2" fill="#FBD5CE"/><circle cx="50" cy="36" r="4.2" fill="#D96B59"/><circle cx="35" cy="19" r="4.2" fill="#E8B03D"/></svg>`;
+  }
+
   function renderSettings(){
     const totalDays = Object.keys(state.stamps).filter(k => isAnyStamp(k)).length;
     const mastered = state.verses.filter(v => v.status === 'mastered').length;
+    const stg = getTreeStage(totalDays);
+    const pct = Math.min(100, Math.round((totalDays / 30) * 100));
+    document.getElementById('treeSvgWrap').innerHTML = treeStageSvg(stg.step);
+    document.getElementById('treeTitle').textContent = `${stg.step}단계 · ${stg.name}`;
+    document.getElementById('treeSub').textContent = stg.need > 0
+      ? `누적 ${totalDays}일 · ${stg.nextName}까지 ${stg.need}일`
+      : `누적 ${totalDays}일 · 열매가 주렁주렁 열렸어요!`;
+    document.getElementById('treeBarFill').style.width = `${pct}%`;
+    document.getElementById('treeGoal').textContent = totalDays >= 30
+      ? '한 달(30일) 목표 달성! 🎉'
+      : `30일 목표의 ${pct}%`;
     document.getElementById('stTotalDays').textContent = totalDays;
     document.getElementById('stStreak').textContent = calcStreak();
     document.getElementById('stMastered').textContent = mastered;

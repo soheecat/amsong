@@ -377,7 +377,7 @@
     font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
     background: transparent; border: 1.4px dashed transparent;
   }
-  .cal-cell.empty { background: transparent; border: 0; }
+  .cal-cell.cal-empty { background: transparent; border: 0; padding: 0; }
   .cal-cell .cal-day {
     width: 30px; height: 30px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
@@ -1059,7 +1059,7 @@
       const todayDs = todayStr(0);
       for (let i = 0; i < firstDow; i++){
         const blank = document.createElement('div');
-        blank.className = 'cal-cell empty';
+        blank.className = 'cal-cell cal-empty';
         grid.appendChild(blank);
       }
       for (let day = 1; day <= lastDate; day++){

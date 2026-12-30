@@ -338,7 +338,7 @@
   /* Stats tab */
   .stat-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    margin-bottom: 10px;
+    margin-top: 10px;
   }
   .stat-box {
     background: var(--card-soft); border: 1px solid var(--line);
@@ -543,14 +543,14 @@
         </div>
         <div id="forestRow"></div>
       </div>
-    </div>
-
-    <div class="card">
       <div class="stat-grid">
         <div class="stat-box"><div class="num" id="stTotalDays">0</div><div class="lbl">누적 암송일</div></div>
         <div class="stat-box"><div class="num" id="stStreak">0</div><div class="lbl">연속 일수</div></div>
         <div class="stat-box"><div class="num" id="stMastered">0</div><div class="lbl">외운 구절</div></div>
       </div>
+    </div>
+
+    <div class="card">
       <div class="cal-head">
         <button class="cal-nav" id="btnCalPrev" aria-label="이전 달">‹</button>
         <div class="cal-month" id="calMonthLabel"></div>

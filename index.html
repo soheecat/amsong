@@ -1213,8 +1213,16 @@
     stampBtn.textContent = doneToday ? '✓ 오늘 암송 완료! (취소하려면 탭)' : '✓ 오늘 암송 완료 도장 찍기';
   }
 
+  function countVerseLines(text){
+    if (!text) return 0;
+    return String(text).replace(/\r\n/g, '\n').split('\n').filter(l => l.trim().length > 0).length;
+  }
+
   function renderList(){
-    document.getElementById('listCountTitle').textContent = `내 구절 (${state.verses.length})`;
+    const totalLines = state.verses.reduce((sum, v) => sum + countVerseLines(v.text), 0);
+    document.getElementById('listCountTitle').textContent = state.verses.length
+      ? `내 구절 (${state.verses.length} · 총 ${totalLines}절)`
+      : '내 구절 (0)';
     const wrap = document.getElementById('verseList');
     wrap.innerHTML = '';
     if (!state.verses.length){

@@ -296,17 +296,17 @@
   .v-chip-grid .empty { grid-column: 1 / -1; }
   .v-chip {
     min-height: 46px; padding: 8px 6px;
-    border-radius: 11px; border: 1.2px solid var(--line);
-    background: var(--card-soft); color: var(--gold-text);
+    border-radius: 11px; border: 1.5px solid #CEB682;
+    background: #FBF4E4; color: #6E5524;
     font-family: inherit; font-size: 12.5px; font-weight: 700;
     line-height: 1.25; word-break: keep-all;
     display: flex; align-items: center; justify-content: center;
     text-align: center; cursor: pointer;
-    box-shadow: 0 1px 0 rgba(125,98,45,0.04);
+    box-shadow: 0 1px 0 rgba(125,98,45,0.06);
   }
   .v-chip:active { transform: scale(0.97); }
   .v-chip.mastered {
-    background: #EBF4E8; border-color: var(--done-bd); color: var(--done);
+    background: #E5F1E0; border-color: #90B483; color: #3B5D2F;
   }
   .sheet-del-btn {
     height: 42px; border-radius: 12px;
@@ -620,7 +620,9 @@
       <h2 id="listCountTitle">내 구절 (0)</h2>
       <button class="primary-btn" style="height:36px;padding:0 14px;font-size:13px;" id="btnAddVerse">+ 구절 추가</button>
     </div>
-    <div id="verseList" class="v-chip-grid"></div>
+    <div class="card" style="padding:12px;">
+      <div id="verseList" class="v-chip-grid"></div>
+    </div>
   </section>
 
   <!-- Settings Tab -->

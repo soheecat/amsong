@@ -564,13 +564,13 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="study" role="tab">암송</button>
-    <button class="tab" data-tab="list" role="tab">구절 목록</button>
+    <button class="tab active" data-tab="list" role="tab">구절 목록</button>
+    <button class="tab" data-tab="study" role="tab">암송</button>
     <button class="tab" data-tab="settings" role="tab">기록·설정</button>
   </nav>
 
   <!-- Study Tab -->
-  <section id="tab-study">
+  <section id="tab-study" class="hidden">
     <div id="studyEmpty" class="card empty">
       <div class="em">📖</div>
       <h2>아직 등록된 구절이 없어요</h2>
@@ -615,7 +615,7 @@
   </section>
 
   <!-- List Tab -->
-  <section id="tab-list" class="hidden">
+  <section id="tab-list">
     <div class="list-top">
       <h2 id="listCountTitle">내 구절 (0)</h2>
       <button class="primary-btn" style="height:36px;padding:0 14px;font-size:13px;" id="btnAddVerse">+ 구절 추가</button>

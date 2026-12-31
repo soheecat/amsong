@@ -188,6 +188,30 @@
     color: var(--ink-soft); font-family: 'Pretendard', sans-serif;
     font-size: 14px; font-weight: 600;
   }
+  /* Verse inline tape mask */
+  .v-line {
+    display: block; margin: 0; cursor: pointer;
+    -webkit-user-select: none; user-select: none;
+  }
+  .v-line + .v-line { margin-top: 6px; }
+  .v-line-blank { display: block; height: 10px; }
+  .v-line-num {
+    color: var(--gold-text); font-weight: 700; margin-right: 4px;
+  }
+  .v-line-text {
+    border-radius: 5px; padding: 0 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .v-line.is-masked .v-line-text {
+    background: #EFE0BC;
+    color: transparent;
+  }
+  .v-line:not(.is-masked) .v-line-text {
+    background: transparent;
+    color: var(--ink);
+  }
   .hint-row {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-muted);
@@ -519,7 +543,7 @@
     <div id="studyEmpty" class="card empty">
       <div class="em">📖</div>
       <h2>아직 등록된 구절이 없어요</h2>
-      <p>외우고 싶은 말씀을 직접 붙여 넣으면<br>빈칸·초성·가림 4단계로 편하게 암송할 수 있어요.</p>
+      <p>외우고 싶은 말씀을 1절씩 줄바꿈해 붙여 넣으면<br>절마다 가렸다가 톡 눌러 열며 암송할 수 있어요.</p>
       <button class="primary-btn" id="btnFirstAdd">+ 첫 구절 추가하기</button>
     </div>
 
@@ -528,13 +552,6 @@
         <button class="icon-btn" id="btnPrev" aria-label="이전 구절">‹</button>
         <select class="v-select" id="verseSelect" aria-label="구절 선택"></select>
         <button class="icon-btn" id="btnNext" aria-label="다음 구절">›</button>
-      </div>
-
-      <div class="modes" role="group" aria-label="암송 단계">
-        <button class="mode-btn active" data-mode="full">1 전체</button>
-        <button class="mode-btn" data-mode="blank">2 빈칸</button>
-        <button class="mode-btn" data-mode="cho">3 초성</button>
-        <button class="mode-btn" data-mode="hide">4 가림</button>
       </div>
 
       <div class="card">
@@ -922,10 +939,6 @@
     document.getElementById('btnPrev').disabled = idx <= 0;
     document.getElementById('btnNext').disabled = idx < 0 || idx >= state.verses.length - 1;
 
-    document.querySelectorAll('.mode-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === curMode);
-    });
-
     document.getElementById('vRefText').textContent = v.ref;
     const tag = document.getElementById('vStatusTag');
     const isM = v.status === 'mastered';
@@ -942,90 +955,64 @@
 
     const body = document.getElementById('vBody');
     body.innerHTML = '';
-    const words = v.text.trim().split(/\s+/).filter(Boolean);
     const hint = document.getElementById('hintMsg');
     const subBtn = document.getElementById('btnActionSub');
-    subBtn.classList.add('hidden');
 
-    if (curMode === 'full'){
-      body.textContent = v.text.trim();
-      hint.textContent = '천천히 소리 내어 읽어 보세요';
-    } else if (curMode === 'blank'){
-      const blanks = seededBlankSet(words);
-      const lines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
-      let wi = 0;
-      lines.forEach((line, li) => {
-        if (li > 0) body.appendChild(document.createElement('br'));
-        const lWords = line.trim().split(/\s+/).filter(Boolean);
-        lWords.forEach(w => {
-          const i = wi++;
-          const sp = document.createElement('span');
-          if (blanks.has(i)){
-            if (revealed[i]){
-              sp.className = 'tok revealed';
-              sp.textContent = w;
-            } else {
-              sp.className = 'tok blank';
-              sp.textContent = w;
-            }
-            sp.addEventListener('click', () => {
-              revealed[i] = !revealed[i];
-              renderStudy();
-            });
-          } else {
-            sp.className = 'tok';
-            sp.textContent = w;
-          }
-          body.appendChild(sp);
-        });
-      });
-      hint.textContent = '빈칸을 톡 누르면 정답이 보여요';
-      subBtn.textContent = '다시 섞기';
-      subBtn.classList.remove('hidden');
-      subBtn.onclick = () => { blankSeed++; revealed = {}; renderStudy(); };
-    } else if (curMode === 'cho'){
-      const lines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
-      let wi = 0;
-      lines.forEach((line, li) => {
-        if (li > 0) body.appendChild(document.createElement('br'));
-        const lWords = line.trim().split(/\s+/).filter(Boolean);
-        lWords.forEach(w => {
-          const i = wi++;
-          const sp = document.createElement('span');
-          if (revealed[i]){
-            sp.className = 'tok revealed';
-            sp.textContent = w;
-          } else {
-            sp.className = 'tok cho';
-            sp.textContent = toChosung(w);
-          }
-          sp.addEventListener('click', () => {
-            revealed[i] = !revealed[i];
-            renderStudy();
-          });
-          body.appendChild(sp);
-        });
-      });
-      hint.textContent = '초성 보고 말한 뒤 톡 눌러 확인해요';
-      subBtn.textContent = '모두 가리기';
-      subBtn.classList.remove('hidden');
-      subBtn.onclick = () => { revealed = {}; renderStudy(); };
-    } else if (curMode === 'hide'){
-      if (hideShown){
-        body.textContent = v.text.trim();
-        hint.textContent = '잘 맞추셨나요?';
-        subBtn.textContent = '다시 가리기';
-      } else {
-        const div = document.createElement('div');
-        div.className = 'hide-box';
-        div.textContent = '🙈 본문을 가렸어요. 끝까지 말한 뒤 확인해 보세요!';
-        body.appendChild(div);
-        hint.textContent = '장·절만 보고 암송해 보세요';
-        subBtn.textContent = '정답 보기';
+    const rawLines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
+    const verseIdxs = [];
+    rawLines.forEach((rawLine, li) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed){
+        const gap = document.createElement('span');
+        gap.className = 'v-line-blank';
+        body.appendChild(gap);
+        return;
       }
+      verseIdxs.push(li);
+      const lineEl = document.createElement('span');
+      const isRevealed = !!revealed[li];
+      lineEl.className = 'v-line' + (isRevealed ? '' : ' is-masked');
+
+      const m = trimmed.match(/^(\d+\.?)\s+([\s\S]+)$/);
+      if (m){
+        const numEl = document.createElement('span');
+        numEl.className = 'v-line-num';
+        numEl.textContent = m[1];
+        const txtEl = document.createElement('span');
+        txtEl.className = 'v-line-text';
+        txtEl.textContent = m[2];
+        lineEl.appendChild(numEl);
+        lineEl.appendChild(txtEl);
+      } else {
+        const txtEl = document.createElement('span');
+        txtEl.className = 'v-line-text';
+        txtEl.textContent = trimmed;
+        lineEl.appendChild(txtEl);
+      }
+      lineEl.addEventListener('click', () => {
+        revealed[li] = !revealed[li];
+        lineEl.classList.toggle('is-masked', !revealed[li]);
+        updateHintState();
+      });
+      body.appendChild(lineEl);
+    });
+
+    function updateHintState(){
+      const allOpen = verseIdxs.length > 0 && verseIdxs.every(i => !!revealed[i]);
+      const openCount = verseIdxs.filter(i => !!revealed[i]).length;
+      hint.textContent = openCount === 0
+        ? '가려진 절을 톡 누르면 열려요'
+        : `${openCount}/${verseIdxs.length}절 열림 · 다시 누르면 가려져요`;
+      subBtn.textContent = allOpen ? '모두 가리기' : '모두 열기';
       subBtn.classList.remove('hidden');
-      subBtn.onclick = () => { hideShown = !hideShown; renderStudy(); };
+      subBtn.onclick = () => {
+        const nextOpen = !allOpen;
+        revealed = {};
+        if (nextOpen) verseIdxs.forEach(i => { revealed[i] = true; });
+        renderStudy();
+      };
     }
+    updateHintState();
 
     document.getElementById('spdVal').textContent = (SPEEDS[state.speedIdx] || 0.9) + 'x';
     const doneToday = isVerseStampedToday(v.id);
@@ -1233,15 +1220,6 @@
       stopSpeak();
       curTab = b.dataset.tab;
       renderAll();
-    });
-  });
-
-  document.querySelectorAll('.mode-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      curMode = b.dataset.mode;
-      revealed = {};
-      hideShown = false;
-      renderStudy();
     });
   });
 

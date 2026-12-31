@@ -289,6 +289,37 @@
     border: 1px solid var(--line); border-radius: 14px;
     background: var(--card); padding: 12px; margin-bottom: 8px;
   }
+  /* 3-col title-only verse chips */
+  .v-chip-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  }
+  .v-chip-grid .empty { grid-column: 1 / -1; }
+  .v-chip {
+    min-height: 46px; padding: 8px 6px;
+    border-radius: 11px; border: 1.2px solid var(--line);
+    background: var(--card-soft); color: var(--gold-text);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    line-height: 1.25; word-break: keep-all;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer;
+    box-shadow: 0 1px 0 rgba(125,98,45,0.04);
+  }
+  .v-chip:active { transform: scale(0.97); }
+  .v-chip.mastered {
+    background: #EBF4E8; border-color: var(--done-bd); color: var(--done);
+  }
+  .sheet-del-btn {
+    height: 42px; border-radius: 12px;
+    border: 1px solid #F2CFCF; background: var(--danger-bg);
+    color: var(--danger); font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .sheet-go-btn {
+    height: 42px; border-radius: 12px;
+    border: 1px solid var(--line-strong); background: var(--gold-bg);
+    color: var(--gold-text); font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
   .v-item-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; margin-bottom: 4px;
@@ -589,7 +620,7 @@
       <h2 id="listCountTitle">내 구절 (0)</h2>
       <button class="primary-btn" style="height:36px;padding:0 14px;font-size:13px;" id="btnAddVerse">+ 구절 추가</button>
     </div>
-    <div id="verseList"></div>
+    <div id="verseList" class="v-chip-grid"></div>
   </section>
 
   <!-- Settings Tab -->
@@ -710,7 +741,12 @@
         </div>
       </div>
     </div>
-    <div class="row-2" style="margin-top:12px;">
+    <div id="sheetEditActs" class="row-2 hidden" style="margin-top:12px;">
+      <button type="button" class="sheet-del-btn" id="btnSheetDel">삭제</button>
+      <button type="button" class="sheet-go-btn" id="btnSheetGo">암송하기</button>
+      <button type="button" class="primary-btn" id="btnSheetSaveEdit">저장</button>
+    </div>
+    <div id="sheetAddActs" class="row-2" style="margin-top:12px;">
       <button class="ghost-btn" id="btnSheetCancel">취소</button>
       <button class="primary-btn" id="btnSheetSave">저장</button>
     </div>
@@ -1033,49 +1069,13 @@
       return;
     }
     state.verses.forEach(v => {
-      const card = document.createElement('div');
-      card.className = 'v-item';
-      const cnt = countVerseStamps(v.id);
-      const isDoneToday = isVerseStampedToday(v.id);
-      card.innerHTML = `
-        <div class="v-item-head">
-          <div class="v-item-ref">${escapeHtml(v.ref)}</div>
-          <span class="v-tag ${v.status === 'mastered' ? 'mastered' : ''}">${v.status === 'mastered' ? '외움' : '연습중'}</span>
-        </div>
-        <div class="v-item-text">${escapeHtml(v.text)}</div>
-        <div class="v-item-foot">
-          <div class="v-item-meta">${v.memo ? escapeHtml(v.memo) + ' · ' : ''}누적 ${cnt}회${isDoneToday ? ' · 오늘 완료' : ''}</div>
-          <div class="v-item-acts">
-            <button class="sm-btn go" data-act="go">암송</button>
-            <button class="sm-btn" data-act="edit">수정</button>
-            <button class="sm-btn del" data-act="del">삭제</button>
-          </div>
-        </div>
-      `;
-      card.querySelector('[data-act="go"]').onclick = () => {
-        state.lastId = v.id;
-        saveState();
-        curTab = 'study';
-        revealed = {};
-        hideShown = false;
-        renderAll();
-      };
-      card.querySelector('[data-act="edit"]').onclick = () => openSheet(v);
-      card.querySelector('[data-act="del"]').onclick = () => {
-        if (!confirm(`"${v.ref}" 구절을 삭제할까요?`)) return;
-        state.verses = state.verses.filter(x => x.id !== v.id);
-        Object.keys(state.stamps).forEach(k => {
-          if (Array.isArray(state.stamps[k])){
-            state.stamps[k] = state.stamps[k].filter(id => id !== v.id);
-            if (!state.stamps[k].length) delete state.stamps[k];
-          }
-        });
-        if (state.lastId === v.id) state.lastId = state.verses[0] ? state.verses[0].id : '';
-        saveState();
-        renderAll();
-        toast('삭제했어요');
-      };
-      wrap.appendChild(card);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v-chip' + (v.status === 'mastered' ? ' mastered' : '');
+      btn.textContent = v.ref;
+      btn.title = v.status === 'mastered' ? `${v.ref} (외움 · 눌러서 편집)` : `${v.ref} (눌러서 편집)`;
+      btn.addEventListener('click', () => openSheet(v));
+      wrap.appendChild(btn);
     });
   }
 
@@ -1207,6 +1207,8 @@
     document.getElementById('fText').value = v ? v.text : '';
     document.getElementById('fMemo').value = v ? (v.memo || '') : '';
     document.getElementById('fStatus').value = v ? (v.status || 'learning') : 'learning';
+    document.getElementById('sheetEditActs').classList.toggle('hidden', !v);
+    document.getElementById('sheetAddActs').classList.toggle('hidden', !!v);
     document.getElementById('sheetMask').classList.add('open');
   }
 
@@ -1312,6 +1314,37 @@
     applyTypography();
   });
   document.getElementById('btnSheetCancel').addEventListener('click', closeSheet);
+  document.getElementById('btnSheetSaveEdit').addEventListener('click', () => {
+    document.getElementById('btnSheetSave').click();
+  });
+  document.getElementById('btnSheetGo').addEventListener('click', () => {
+    if (!editingId) return;
+    state.lastId = editingId;
+    saveState();
+    curTab = 'study';
+    revealed = {};
+    hideShown = false;
+    closeSheet();
+    renderAll();
+  });
+  document.getElementById('btnSheetDel').addEventListener('click', () => {
+    if (!editingId) return;
+    const v = state.verses.find(x => x.id === editingId);
+    if (!v) return;
+    if (!confirm(`"${v.ref}" 구절을 삭제할까요?`)) return;
+    state.verses = state.verses.filter(x => x.id !== v.id);
+    Object.keys(state.stamps).forEach(k => {
+      if (Array.isArray(state.stamps[k])){
+        state.stamps[k] = state.stamps[k].filter(id => id !== v.id);
+        if (!state.stamps[k].length) delete state.stamps[k];
+      }
+    });
+    if (state.lastId === v.id) state.lastId = state.verses[0] ? state.verses[0].id : '';
+    saveState();
+    closeSheet();
+    renderAll();
+    toast('삭제했어요');
+  });
   document.getElementById('sheetMask').addEventListener('click', e => {
     if (e.target.id === 'sheetMask') closeSheet();
   });

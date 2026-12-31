@@ -460,7 +460,7 @@
     background: var(--card); color: var(--ink);
     font-family: inherit; font-size: 14px; padding: 9px 11px;
   }
-  .field textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .field textarea { min-height: 96px; resize: vertical; line-height: 1.5; font-family: var(--v-font); }
   .row-2 { display: flex; gap: 8px; }
   .row-2 > * { flex: 1 1 0; }
 
@@ -676,6 +676,23 @@
         <option value="mastered">외움</option>
       </select>
     </div>
+    <div class="field" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+      <label>글꼴 · 글자 크기 (전체 암송 화면 적용)</label>
+      <div class="font-grid">
+        <button type="button" class="font-chip" data-font="hahmlet" style="font-family:'Hahmlet',serif;">함렛</button>
+        <button type="button" class="font-chip" data-font="pretendard" style="font-family:'Pretendard',sans-serif;">고딕</button>
+        <button type="button" class="font-chip" data-font="gowunbatang" style="font-family:'Gowun Batang',serif;">고운바탕</button>
+        <button type="button" class="font-chip" data-font="gowundodum" style="font-family:'Gowun Dodum',sans-serif;">고운돋움</button>
+      </div>
+      <div class="size-row">
+        <label style="font-size:12px;">글자 크기</label>
+        <div class="size-stepper" aria-label="글자 크기">
+          <button type="button" id="btnSheetSizeDown" aria-label="작게">−</button>
+          <span id="sheetFontSizeVal">19px</span>
+          <button type="button" id="btnSheetSizeUp" aria-label="크게">+</button>
+        </div>
+      </div>
+    </div>
     <div class="row-2" style="margin-top:12px;">
       <button class="ghost-btn" id="btnSheetCancel">취소</button>
       <button class="primary-btn" id="btnSheetSave">저장</button>
@@ -721,6 +738,8 @@
     });
     const szEl = document.getElementById('fontSizeVal');
     if (szEl) szEl.textContent = sz + 'px';
+    const sSzEl = document.getElementById('sheetFontSizeVal');
+    if (sSzEl) sSzEl.textContent = sz + 'px';
   }
 
   function loadState(){
@@ -1300,6 +1319,16 @@
     applyTypography();
   });
   document.getElementById('btnSizeUp').addEventListener('click', () => {
+    state.fontSize = Math.min(26, (Number(state.fontSize) || 19) + 1);
+    saveState();
+    applyTypography();
+  });
+  document.getElementById('btnSheetSizeDown').addEventListener('click', () => {
+    state.fontSize = Math.max(15, (Number(state.fontSize) || 19) - 1);
+    saveState();
+    applyTypography();
+  });
+  document.getElementById('btnSheetSizeUp').addEventListener('click', () => {
     state.fontSize = Math.min(26, (Number(state.fontSize) || 19) + 1);
     saveState();
     applyTypography();

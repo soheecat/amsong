@@ -702,15 +702,16 @@
     </div>
 
     <div class="card">
-      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">백업 · 복원</div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">구절 공유 · 백업</div>
+      <button class="primary-btn" style="width:100%;height:40px;font-size:13px;margin-bottom:8px;" id="btnShareVerses">📤 구절만 내보내기 (도장·나무 제외)</button>
       <div class="row-2" style="margin-bottom:8px;">
-        <button class="ghost-btn" id="btnExport">💾 백업 저장(.json)</button>
-        <button class="ghost-btn" id="btnImport">📂 백업 불러오기</button>
+        <button class="ghost-btn" id="btnExport">💾 전체 백업</button>
+        <button class="ghost-btn" id="btnImport">📂 파일 불러오기</button>
       </div>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
       <div class="note-box">
-        입력하신 구절과 완료 도장은 모두 이 휴대폰 브라우저 안에만 저장되며 외부로 전송되지 않아요.<br>
-        브라우저 데이터를 지우거나 폰을 바꾸기 전에 백업 저장(.json)으로 보관해 두세요.
+        <strong>구절만 내보내기</strong>는 도장·암송나무 없이 구절만 담겨요. 받는 폰에서 <strong>📂 파일 불러오기</strong>를 누르면 기존 기록을 지우지 않고 새 구절만 추가돼요.<br>
+        모든 기록은 이 휴대폰 브라우저 안에만 저장되며 외부로 전송되지 않아요.
       </div>
     </div>
   </section>
@@ -1423,6 +1424,34 @@
     toast('앱 제목을 저장했어요');
   });
 
+  document.getElementById('btnShareVerses').addEventListener('click', async () => {
+    if (!state.verses.length){ toast('내보낼 구절이 아직 없어요'); return; }
+    const payload = {
+      type: 'verses-only',
+      verses: state.verses.map(v => ({ ref: v.ref, text: v.text, memo: v.memo || '' }))
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const filename = `성경암송-구절공유-${todayStr(0)}.json`;
+    const file = new File([json], filename, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: '성경암송 구절 공유' });
+        toast('구절 파일을 보냈어요!');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('구절 공유 파일을 저장했어요');
+  });
+
   document.getElementById('btnExport').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1431,7 +1460,7 @@
     a.download = `성경암송-백업-${todayStr(0)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast('백업 파일을 저장했어요');
+    toast('전체 백업 파일을 저장했어요');
   });
 
   document.getElementById('btnImport').addEventListener('click', () => {
@@ -1446,14 +1475,37 @@
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
         if (!Array.isArray(parsed.verses)) throw new Error('bad');
-        state = Object.assign(defState(), parsed);
-        saveState();
-        applyTypography();
-        revealed = {}; hideShown = false;
-        renderAll();
-        toast('백업을 불러왔어요!');
+        if (parsed.type === 'verses-only') {
+          const existingRefs = new Set(state.verses.map(v => (v.ref || '').trim()));
+          let added = 0, skipped = 0;
+          parsed.verses.forEach((v, i) => {
+            const ref = String(v.ref || '').trim();
+            const text = String(v.text || '').trim();
+            if (!ref || !text) return;
+            if (existingRefs.has(ref)) { skipped++; return; }
+            state.verses.push({
+              id: 'v_' + Date.now() + '_' + i,
+              ref, text, memo: String(v.memo || '').trim(), status: 'learning'
+            });
+            existingRefs.add(ref);
+            added++;
+          });
+          if (!state.lastId && state.verses[0]) state.lastId = state.verses[0].id;
+          saveState();
+          curTab = 'list';
+          revealed = {}; hideShown = false;
+          renderAll();
+          toast(added ? `새 구절 ${added}개를 추가했어요!` + (skipped ? ` (${skipped}개 중복 제외)` : '') : '이미 모두 있는 구절이에요');
+        } else {
+          state = Object.assign(defState(), parsed);
+          saveState();
+          applyTypography();
+          revealed = {}; hideShown = false;
+          renderAll();
+          toast('전체 백업을 불러왔어요!');
+        }
       } catch (err) {
-        toast('올바른 백업 파일이 아니에요');
+        toast('올바른 파일이 아니에요');
       }
       e.target.value = '';
     };

@@ -40,6 +40,84 @@
     --pill: 999px;
     --v-font: 'Hahmlet', Georgia, serif;
     --v-size: 19px;
+    --tape: #EFE0BC;
+    --chip-bg: #FBF4E4;
+    --chip-bd: #CEB682;
+    --chip-ink: #6E5524;
+  }
+  :root[data-theme="sage"] {
+    --bg: #F4F8F2;
+    --card-soft: #EEF4EB;
+    --paper: #E0E9DB;
+    --paper-soft: #E9F0E5;
+    --line: #CFDDCB;
+    --line-strong: #B1C8AB;
+    --gold: #8CB083;
+    --gold-deep: #4F7245;
+    --gold-text: #3A5931;
+    --gold-bg: #E3EFE0;
+    --tape: #D6E7CF;
+    --chip-bg: #EFF6EC;
+    --chip-bd: #98B88E;
+    --chip-ink: #36562D;
+  }
+  :root[data-theme="sky"] {
+    --bg: #F2F6FB;
+    --card-soft: #EAF1F8;
+    --paper: #DDE6F2;
+    --paper-soft: #E6EDF6;
+    --line: #CCD9EA;
+    --line-strong: #AFC3DC;
+    --gold: #7FA3CE;
+    --gold-deep: #466B99;
+    --gold-text: #2F517A;
+    --gold-bg: #DFEAFA;
+    --tape: #D4E4F5;
+    --chip-bg: #ECF3FB;
+    --chip-bd: #90B0D5;
+    --chip-ink: #2C4C74;
+  }
+  :root[data-theme="pink"] {
+    --bg: #FBF4F6;
+    --card-soft: #F7ECEF;
+    --paper: #EFE0E5;
+    --paper-soft: #F4E8EC;
+    --line: #E6D0D7;
+    --line-strong: #D3B3BE;
+    --gold: #C996A6;
+    --gold-deep: #96576B;
+    --gold-text: #7A3F53;
+    --gold-bg: #F6E2E8;
+    --tape: #F1D7DF;
+    --chip-bg: #FCF0F3;
+    --chip-bd: #D1A1B0;
+    --chip-ink: #723A4D;
+  }
+  .top-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .head-gear-btn {
+    width: 30px; height: 30px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card-soft);
+    color: var(--ink-soft); cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .head-gear-btn:active { transform: scale(0.93); }
+  .theme-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+  }
+  .theme-chip {
+    padding: 8px 4px; border-radius: 11px;
+    border: 1.5px solid var(--line); background: var(--card);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    cursor: pointer;
+  }
+  .theme-chip .swatch {
+    width: 22px; height: 22px; border-radius: 999px;
+    border: 1.5px solid rgba(0,0,0,0.08);
+  }
+  .theme-chip.active {
+    border-color: var(--gold-deep); color: var(--gold-text);
+    background: var(--gold-bg);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -205,7 +283,7 @@
     transition: background-color 0.12s ease, color 0.12s ease;
   }
   .v-line.is-masked .v-line-text {
-    background: #EFE0BC;
+    background: var(--tape);
     color: transparent;
   }
   .v-line:not(.is-masked) .v-line-text {
@@ -296,8 +374,8 @@
   .v-chip-grid .empty { grid-column: 1 / -1; }
   .v-chip {
     min-height: 46px; padding: 8px 6px;
-    border-radius: 11px; border: 1.5px solid #CEB682;
-    background: #FBF4E4; color: #6E5524;
+    border-radius: 11px; border: 1.5px solid var(--chip-bd);
+    background: var(--chip-bg); color: var(--chip-ink);
     font-family: inherit; font-size: 12.5px; font-weight: 700;
     line-height: 1.25; word-break: keep-all;
     display: flex; align-items: center; justify-content: center;
@@ -573,7 +651,12 @@
     <div class="brand">
       <h1 id="appTitle">성경암송</h1>
     </div>
-    <div class="streak-pill" id="streakPill">연속 0일</div>
+    <div class="top-right">
+      <button type="button" class="head-gear-btn" id="btnThemeOpen" aria-label="앱 꾸미기" title="앱 꾸미기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <div class="streak-pill" id="streakPill">연속 0일</div>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -772,6 +855,47 @@
   </div>
 </div>
 
+<!-- App Customize / Theme Sheet -->
+<div class="mask" id="themeMask">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+    <div class="sheet-head">
+      <h3 id="themeTitle">앱 꾸미기</h3>
+      <button type="button" class="sheet-close-btn" id="btnThemeClose" aria-label="닫기">×</button>
+    </div>
+    <div class="field">
+      <label for="fThemeTitle">앱 제목</label>
+      <input id="fThemeTitle" type="text" placeholder="예) 성경암송" maxlength="20">
+    </div>
+    <div class="field">
+      <label>전체 색깔</label>
+      <div class="theme-grid">
+        <button type="button" class="theme-chip" data-theme="cream"><span class="swatch" style="background:#EFE0BC;"></span>크림 골드</button>
+        <button type="button" class="theme-chip" data-theme="sage"><span class="swatch" style="background:#CBE0C2;"></span>연두</button>
+        <button type="button" class="theme-chip" data-theme="sky"><span class="swatch" style="background:#C9DCF2;"></span>하늘</button>
+        <button type="button" class="theme-chip" data-theme="pink"><span class="swatch" style="background:#EFCFD9;"></span>연핑크</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>글꼴 · 글자 크기</label>
+      <div class="font-grid">
+        <button type="button" class="font-chip" data-font="hahmlet" style="font-family:'Hahmlet',serif;">함렛</button>
+        <button type="button" class="font-chip" data-font="pretendard" style="font-family:'Pretendard',sans-serif;">고딕</button>
+        <button type="button" class="font-chip" data-font="gowunbatang" style="font-family:'Gowun Batang',serif;">고운바탕</button>
+        <button type="button" class="font-chip" data-font="gowundodum" style="font-family:'Gowun Dodum',sans-serif;">고운돋움</button>
+      </div>
+      <div class="size-row">
+        <label style="font-size:12px;">글자 크기</label>
+        <div class="size-stepper" aria-label="글자 크기">
+          <button type="button" id="btnThemeSizeDown" aria-label="작게">−</button>
+          <span id="themeFontSizeVal">19px</span>
+          <button type="button" id="btnThemeSizeUp" aria-label="크게">+</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="primary-btn" style="width:100%;height:42px;margin-top:8px;" id="btnThemeDone">완료</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -795,8 +919,19 @@
     lastId: '',
     speedIdx: 2,
     font: 'hahmlet',
-    fontSize: 19
+    fontSize: 19,
+    theme: 'cream'
   });
+
+  function applyTheme(){
+    const t = ['cream','sage','sky','pink'].includes(state.theme) ? state.theme : 'cream';
+    state.theme = t;
+    if (t === 'cream') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.theme === t);
+    });
+  }
 
   function applyTypography(){
     const fKey = FONTS[state.font] ? state.font : 'hahmlet';
@@ -812,6 +947,8 @@
     if (szEl) szEl.textContent = sz + 'px';
     const sSzEl = document.getElementById('sheetFontSizeVal');
     if (sSzEl) sSzEl.textContent = sz + 'px';
+    const tSzEl = document.getElementById('themeFontSizeVal');
+    if (tSzEl) tSzEl.textContent = sz + 'px';
   }
 
   function loadState(){
@@ -1214,6 +1351,7 @@
   }
 
   function renderAll(){
+    applyTheme();
     applyTypography();
     renderHeader();
     renderTabs();
@@ -1510,6 +1648,45 @@
       e.target.value = '';
     };
     reader.readAsText(file);
+  });
+
+  function openThemeSheet(){
+    document.getElementById('fThemeTitle').value = state.title || '성경암송';
+    applyTheme();
+    document.getElementById('themeMask').classList.add('open');
+  }
+  function closeThemeSheet(){
+    document.getElementById('themeMask').classList.remove('open');
+  }
+  document.getElementById('btnThemeOpen').addEventListener('click', openThemeSheet);
+  document.getElementById('btnThemeClose').addEventListener('click', closeThemeSheet);
+  document.getElementById('themeMask').addEventListener('click', e => {
+    if (e.target.id === 'themeMask') closeThemeSheet();
+  });
+  document.querySelectorAll('.theme-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      saveState();
+      applyTheme();
+    });
+  });
+  document.getElementById('btnThemeSizeDown').addEventListener('click', () => {
+    state.fontSize = Math.max(15, (Number(state.fontSize) || 19) - 1);
+    saveState();
+    applyTypography();
+  });
+  document.getElementById('btnThemeSizeUp').addEventListener('click', () => {
+    state.fontSize = Math.min(26, (Number(state.fontSize) || 19) + 1);
+    saveState();
+    applyTypography();
+  });
+  document.getElementById('btnThemeDone').addEventListener('click', () => {
+    const t = document.getElementById('fThemeTitle').value.trim();
+    state.title = t || '성경암송';
+    saveState();
+    renderHeader();
+    closeThemeSheet();
+    toast('꾸미기 설정을 저장했어요');
   });
 
   renderAll();

@@ -223,13 +223,27 @@
   }
   .v-tag {
     flex: 0 0 auto; font-size: 11px; font-weight: 700;
-    padding: 3px 8px; border-radius: var(--pill);
+    padding: 3px 9px; border-radius: var(--pill);
     background: var(--paper); color: var(--ink-soft);
+    border: 1px solid transparent; cursor: pointer; font-family: inherit;
   }
+  .v-tag:active { transform: scale(0.95); }
   .v-tag.mastered {
     background: var(--done-bg); color: var(--done);
     border: 1px solid var(--done-bd);
   }
+  .v-line-hint {
+    color: var(--ink); font-weight: 600;
+  }
+  .hint-btn {
+    padding: 6px 13px; border-radius: var(--pill);
+    border: 1.5px solid var(--gold-deep);
+    background: var(--gold-bg); color: var(--gold-text);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .hint-btn:active { transform: scale(0.96); }
+  .hint-btn:disabled { opacity: 0.4; cursor: default; }
   .v-memo {
     font-size: 12px; color: var(--ink-muted); margin-bottom: 10px;
   }
@@ -686,14 +700,14 @@
           <div class="v-ref"><span id="vRefText"></span></div>
           <div class="v-head-right">
             <button class="v-edit-btn" id="btnQuickEdit" type="button">✎ 수정</button>
-            <span class="v-tag" id="vStatusTag">연습중</span>
+            <button class="v-tag" id="vStatusTag" type="button" title="눌러서 연습중/외움 전환">연습중</button>
           </div>
         </div>
         <div class="v-memo hidden" id="vMemoText"></div>
         <div class="v-body" id="vBody"></div>
         <div class="hint-row">
-          <span id="hintMsg">천천히 소리 내어 읽어 보세요</span>
-          <button class="mini-btn hidden" id="btnActionSub">다시 섞기</button>
+          <button class="hint-btn" id="btnHintStep" type="button">힌트</button>
+          <button class="mini-btn hidden" id="btnActionSub" type="button">모두 열기</button>
         </div>
 
         <div class="ctrl-row">
@@ -968,6 +982,8 @@
   let curMode = 'full';
   let blankSeed = 1;
   let revealed = {};
+  let hintStep = 0;
+  let lastVerseIdForHint = '';
   let hideShown = false;
   let editingId = '';
   let speaking = false;
@@ -1147,11 +1163,33 @@
 
     const body = document.getElementById('vBody');
     body.innerHTML = '';
-    const hint = document.getElementById('hintMsg');
+    const hintBtn = document.getElementById('btnHintStep');
     const subBtn = document.getElementById('btnActionSub');
+
+    if (lastVerseIdForHint !== v.id){
+      hintStep = 0;
+      lastVerseIdForHint = v.id;
+    }
 
     const rawLines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
     const verseIdxs = [];
+    rawLines.forEach((rawLine, li) => {
+      if (rawLine.trim()) verseIdxs.push(li);
+    });
+    const firstMaskedLi = verseIdxs.find(i => !revealed[i]);
+    const hasMasked = firstMaskedLi !== undefined;
+
+    function splitHintPrefix(text, count){
+      if (!count || count <= 0) return ['', text];
+      let got = 0;
+      let idx = 0;
+      while (idx < text.length && got < count){
+        if (!/\s/.test(text[idx])) got++;
+        idx++;
+      }
+      return [text.slice(0, idx), text.slice(idx)];
+    }
+
     rawLines.forEach((rawLine, li) => {
       const trimmed = rawLine.trim();
       if (!trimmed){
@@ -1160,46 +1198,59 @@
         body.appendChild(gap);
         return;
       }
-      verseIdxs.push(li);
       const lineEl = document.createElement('span');
       const isRevealed = !!revealed[li];
       lineEl.className = 'v-line' + (isRevealed ? '' : ' is-masked');
 
       const m = trimmed.match(/^(\d+\.?)\s+([\s\S]+)$/);
+      const bodyText = m ? m[2] : trimmed;
       if (m){
         const numEl = document.createElement('span');
         numEl.className = 'v-line-num';
         numEl.textContent = m[1];
+        lineEl.appendChild(numEl);
+      }
+      if (!isRevealed && hintStep > 0 && li === firstMaskedLi){
+        const [prefix, rest] = splitHintPrefix(bodyText, hintStep);
+        if (prefix){
+          const pEl = document.createElement('span');
+          pEl.className = 'v-line-hint';
+          pEl.textContent = prefix;
+          lineEl.appendChild(pEl);
+        }
         const txtEl = document.createElement('span');
         txtEl.className = 'v-line-text';
-        txtEl.textContent = m[2];
-        lineEl.appendChild(numEl);
+        txtEl.textContent = rest;
         lineEl.appendChild(txtEl);
       } else {
         const txtEl = document.createElement('span');
         txtEl.className = 'v-line-text';
-        txtEl.textContent = trimmed;
+        txtEl.textContent = bodyText;
         lineEl.appendChild(txtEl);
       }
       lineEl.addEventListener('click', () => {
         revealed[li] = !revealed[li];
-        lineEl.classList.toggle('is-masked', !revealed[li]);
-        updateHintState();
+        if (revealed[li] && li === firstMaskedLi) hintStep = 0;
+        renderStudy();
       });
       body.appendChild(lineEl);
     });
 
     function updateHintState(){
       const allOpen = verseIdxs.length > 0 && verseIdxs.every(i => !!revealed[i]);
-      const openCount = verseIdxs.filter(i => !!revealed[i]).length;
-      hint.textContent = openCount === 0
-        ? '가려진 절을 톡 누르면 열려요'
-        : `${openCount}/${verseIdxs.length}절 열림 · 다시 누르면 가려져요`;
+      hintBtn.disabled = !hasMasked;
+      hintBtn.textContent = !hasMasked ? '힌트' : (hintStep === 0 ? '힌트' : `힌트 ${hintStep}`);
+      hintBtn.onclick = () => {
+        if (!hasMasked) return;
+        hintStep = (hintStep + 1) % 3;
+        renderStudy();
+      };
       subBtn.textContent = allOpen ? '모두 가리기' : '모두 열기';
       subBtn.classList.remove('hidden');
       subBtn.onclick = () => {
         const nextOpen = !allOpen;
         revealed = {};
+        hintStep = 0;
         if (nextOpen) verseIdxs.forEach(i => { revealed[i] = true; });
         renderStudy();
       };
@@ -1695,6 +1746,16 @@
     renderHeader();
     closeThemeSheet();
     toast('꾸미기 설정을 저장했어요');
+  });
+
+  document.getElementById('vStatusTag').addEventListener('click', () => {
+    const v = getCurVerse();
+    if (!v) return;
+    const toMastered = v.status !== 'mastered';
+    v.status = toMastered ? 'mastered' : 'learning';
+    saveState();
+    renderAll();
+    toast(toMastered ? '🌳 외움! 내 암송 숲에 나무 1그루 추가' : '연습중 상태로 바꿨어요');
   });
 
   renderAll();

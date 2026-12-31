@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
   :root {
@@ -38,6 +38,8 @@
     --danger-bg: #FDECEC;
     --radius: 16px;
     --pill: 999px;
+    --v-font: 'Hahmlet', Georgia, serif;
+    --v-size: 19px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -154,8 +156,8 @@
     font-size: 12px; color: var(--ink-muted); margin-bottom: 10px;
   }
   .v-body {
-    font-family: 'Hahmlet', Georgia, serif;
-    font-size: 19px; line-height: 1.85; font-weight: 500;
+    font-family: var(--v-font);
+    font-size: var(--v-size); line-height: 1.85; font-weight: 500;
     color: var(--ink); word-break: keep-all;
     padding: 14px 12px; border-radius: 14px;
     background: var(--card-soft); border: 1px solid var(--line);
@@ -269,7 +271,7 @@
   }
   .v-item-ref { font-size: 14.5px; font-weight: 800; color: var(--gold-text); }
   .v-item-text {
-    font-family: 'Hahmlet', Georgia, serif;
+    font-family: var(--v-font);
     font-size: 13.5px; color: var(--ink-soft); line-height: 1.45;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     overflow: hidden; margin-bottom: 8px;
@@ -407,6 +409,52 @@
     display: block; font-size: 12.5px; font-weight: 700;
     color: var(--ink-soft); margin-bottom: 4px;
   }
+  /* Quick edit & typography controls */
+  .v-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .v-edit-btn {
+    border: 1px solid var(--line-strong); background: var(--card-soft);
+    color: var(--ink-soft); border-radius: var(--pill);
+    font-size: 11px; font-weight: 700; padding: 3px 9px;
+    font-family: inherit; cursor: pointer; line-height: 1.2;
+  }
+  .font-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .font-chip {
+    border: 1px solid var(--line-strong); background: var(--card-soft);
+    color: var(--ink-soft); border-radius: 11px;
+    padding: 8px 4px; font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center;
+  }
+  .font-chip.active {
+    background: var(--gold-bg); border-color: var(--gold-deep);
+    color: var(--gold-text); font-weight: 800;
+  }
+  .font-preview {
+    margin-top: 8px; padding: 9px 11px; border-radius: 11px;
+    background: var(--card-soft); border: 1px solid var(--line);
+    font-family: var(--v-font); font-size: var(--v-size);
+    line-height: 1.6; color: var(--ink); word-break: keep-all;
+  }
+  .size-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px;
+  }
+  .size-row label { margin-bottom: 0; }
+  .size-stepper {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--card-soft); border: 1px solid var(--line-strong);
+    border-radius: var(--pill); padding: 2px 4px;
+  }
+  .size-stepper button {
+    width: 28px; height: 28px; border-radius: 50%; border: 0;
+    background: transparent; color: var(--ink); font-size: 16px;
+    font-weight: 700; cursor: pointer; line-height: 1;
+  }
+  .size-stepper span {
+    min-width: 44px; text-align: center; font-size: 12.5px;
+    font-weight: 800; color: var(--gold-text);
+  }
   .field input, .field textarea, .field select {
     width: 100%; border-radius: 12px; border: 1px solid var(--line-strong);
     background: var(--card); color: var(--ink);
@@ -492,7 +540,10 @@
       <div class="card">
         <div class="v-head">
           <div class="v-ref"><span id="vRefText"></span></div>
-          <span class="v-tag" id="vStatusTag">연습중</span>
+          <div class="v-head-right">
+            <button class="v-edit-btn" id="btnQuickEdit" type="button">✎ 수정</button>
+            <span class="v-tag" id="vStatusTag">연습중</span>
+          </div>
         </div>
         <div class="v-memo hidden" id="vMemoText"></div>
         <div class="v-body" id="vBody"></div>
@@ -567,6 +618,24 @@
           <button class="ghost-btn" id="btnSaveTitle" style="flex:0 0 76px;">저장</button>
         </div>
       </div>
+      <div class="field" style="margin-top:12px;">
+        <label>암송 글꼴</label>
+        <div class="font-grid" id="fontGrid">
+          <button type="button" class="font-chip" data-font="hahmlet" style="font-family:'Hahmlet',serif;">함렛</button>
+          <button type="button" class="font-chip" data-font="pretendard" style="font-family:'Pretendard',sans-serif;">고딕</button>
+          <button type="button" class="font-chip" data-font="gowunbatang" style="font-family:'Gowun Batang',serif;">고운바탕</button>
+          <button type="button" class="font-chip" data-font="gowundodum" style="font-family:'Gowun Dodum',sans-serif;">고운돋움</button>
+        </div>
+        <div class="size-row">
+          <label>글자 크기</label>
+          <div class="size-stepper" aria-label="글자 크기">
+            <button type="button" id="btnSizeDown" aria-label="작게">−</button>
+            <span id="fontSizeVal">19px</span>
+            <button type="button" id="btnSizeUp" aria-label="크게">+</button>
+          </div>
+        </div>
+        <div class="font-preview">태초에 하나님이 천지를 창조하시니라</div>
+      </div>
     </div>
 
     <div class="card">
@@ -623,13 +692,36 @@
   const CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   const DAY_LBL = ['일','월','화','수','목','금','토'];
 
+  const FONTS = {
+    hahmlet: "'Hahmlet', Georgia, serif",
+    pretendard: "'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif",
+    gowunbatang: "'Gowun Batang', Georgia, serif",
+    gowundodum: "'Gowun Dodum', 'Pretendard', sans-serif"
+  };
+
   const defState = () => ({
     title: '성경암송',
     verses: [],
     stamps: {},
     lastId: '',
-    speedIdx: 2
+    speedIdx: 2,
+    font: 'hahmlet',
+    fontSize: 19
   });
+
+  function applyTypography(){
+    const fKey = FONTS[state.font] ? state.font : 'hahmlet';
+    const sz = Math.max(15, Math.min(26, Number(state.fontSize) || 19));
+    state.font = fKey;
+    state.fontSize = sz;
+    document.documentElement.style.setProperty('--v-font', FONTS[fKey]);
+    document.documentElement.style.setProperty('--v-size', sz + 'px');
+    document.querySelectorAll('.font-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.font === fKey);
+    });
+    const szEl = document.getElementById('fontSizeVal');
+    if (szEl) szEl.textContent = sz + 'px';
+  }
 
   function loadState(){
     try {
@@ -1043,6 +1135,7 @@
     document.getElementById('stStreak').textContent = calcStreak();
     document.getElementById('stMastered').textContent = mastered;
     document.getElementById('inputTitle').value = state.title || '성경암송';
+    applyTypography();
 
     const grid = document.getElementById('stampCalGrid');
     if (grid){
@@ -1075,6 +1168,7 @@
   }
 
   function renderAll(){
+    applyTypography();
     renderHeader();
     renderTabs();
     renderStudy();
@@ -1174,6 +1268,28 @@
 
   document.getElementById('btnFirstAdd').addEventListener('click', () => openSheet(null));
   document.getElementById('btnAddVerse').addEventListener('click', () => openSheet(null));
+  document.getElementById('btnQuickEdit').addEventListener('click', () => {
+    const v = getCurVerse();
+    if (v) openSheet(v);
+  });
+  document.querySelectorAll('.font-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.font = btn.dataset.font;
+      saveState();
+      applyTypography();
+      toast('글꼴을 바꿨어요');
+    });
+  });
+  document.getElementById('btnSizeDown').addEventListener('click', () => {
+    state.fontSize = Math.max(15, (Number(state.fontSize) || 19) - 1);
+    saveState();
+    applyTypography();
+  });
+  document.getElementById('btnSizeUp').addEventListener('click', () => {
+    state.fontSize = Math.min(26, (Number(state.fontSize) || 19) + 1);
+    saveState();
+    applyTypography();
+  });
   document.getElementById('btnSheetCancel').addEventListener('click', closeSheet);
   document.getElementById('sheetMask').addEventListener('click', e => {
     if (e.target.id === 'sheetMask') closeSheet();
@@ -1252,6 +1368,7 @@
         if (!Array.isArray(parsed.verses)) throw new Error('bad');
         state = Object.assign(defState(), parsed);
         saveState();
+        applyTypography();
         revealed = {}; hideShown = false;
         renderAll();
         toast('백업을 불러왔어요!');

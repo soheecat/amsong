@@ -1075,8 +1075,15 @@
       btn.type = 'button';
       btn.className = 'v-chip' + (v.status === 'mastered' ? ' mastered' : '');
       btn.textContent = v.ref;
-      btn.title = v.status === 'mastered' ? `${v.ref} (외움 · 눌러서 편집)` : `${v.ref} (눌러서 편집)`;
-      btn.addEventListener('click', () => openSheet(v));
+      btn.title = v.status === 'mastered' ? `${v.ref} (외움 · 눌러서 암송)` : `${v.ref} (눌러서 암송)`;
+      btn.addEventListener('click', () => {
+        state.lastId = v.id;
+        saveState();
+        curTab = 'study';
+        revealed = {};
+        hideShown = false;
+        renderAll();
+      });
       wrap.appendChild(btn);
     });
   }

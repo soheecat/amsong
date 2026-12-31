@@ -158,7 +158,7 @@
   .v-body {
     font-family: var(--v-font);
     font-size: var(--v-size); line-height: 1.85; font-weight: 500;
-    color: var(--ink); word-break: keep-all;
+    color: var(--ink); word-break: keep-all; white-space: pre-wrap;
     padding: 14px 12px; border-radius: 14px;
     background: var(--card-soft); border: 1px solid var(--line);
     min-height: 118px;
@@ -933,45 +933,59 @@
       hint.textContent = '천천히 소리 내어 읽어 보세요';
     } else if (curMode === 'blank'){
       const blanks = seededBlankSet(words);
-      words.forEach((w, i) => {
-        const sp = document.createElement('span');
-        if (blanks.has(i)){
-          if (revealed[i]){
-            sp.className = 'tok revealed';
-            sp.textContent = w;
+      const lines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
+      let wi = 0;
+      lines.forEach((line, li) => {
+        if (li > 0) body.appendChild(document.createElement('br'));
+        const lWords = line.trim().split(/\s+/).filter(Boolean);
+        lWords.forEach(w => {
+          const i = wi++;
+          const sp = document.createElement('span');
+          if (blanks.has(i)){
+            if (revealed[i]){
+              sp.className = 'tok revealed';
+              sp.textContent = w;
+            } else {
+              sp.className = 'tok blank';
+              sp.textContent = w;
+            }
+            sp.addEventListener('click', () => {
+              revealed[i] = !revealed[i];
+              renderStudy();
+            });
           } else {
-            sp.className = 'tok blank';
+            sp.className = 'tok';
             sp.textContent = w;
           }
-          sp.addEventListener('click', () => {
-            revealed[i] = !revealed[i];
-            renderStudy();
-          });
-        } else {
-          sp.className = 'tok';
-          sp.textContent = w;
-        }
-        body.appendChild(sp);
+          body.appendChild(sp);
+        });
       });
       hint.textContent = '빈칸을 톡 누르면 정답이 보여요';
       subBtn.textContent = '다시 섞기';
       subBtn.classList.remove('hidden');
       subBtn.onclick = () => { blankSeed++; revealed = {}; renderStudy(); };
     } else if (curMode === 'cho'){
-      words.forEach((w, i) => {
-        const sp = document.createElement('span');
-        if (revealed[i]){
-          sp.className = 'tok revealed';
-          sp.textContent = w;
-        } else {
-          sp.className = 'tok cho';
-          sp.textContent = toChosung(w);
-        }
-        sp.addEventListener('click', () => {
-          revealed[i] = !revealed[i];
-          renderStudy();
+      const lines = v.text.trim().replace(/\r\n/g, '\n').split('\n');
+      let wi = 0;
+      lines.forEach((line, li) => {
+        if (li > 0) body.appendChild(document.createElement('br'));
+        const lWords = line.trim().split(/\s+/).filter(Boolean);
+        lWords.forEach(w => {
+          const i = wi++;
+          const sp = document.createElement('span');
+          if (revealed[i]){
+            sp.className = 'tok revealed';
+            sp.textContent = w;
+          } else {
+            sp.className = 'tok cho';
+            sp.textContent = toChosung(w);
+          }
+          sp.addEventListener('click', () => {
+            revealed[i] = !revealed[i];
+            renderStudy();
+          });
+          body.appendChild(sp);
         });
-        body.appendChild(sp);
       });
       hint.textContent = '초성 보고 말한 뒤 톡 눌러 확인해요';
       subBtn.textContent = '모두 가리기';
